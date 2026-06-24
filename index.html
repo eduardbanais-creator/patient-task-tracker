@@ -1,0 +1,1178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Patient Task Tracker</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #3498db;
+            --success-color: #27ae60;
+            --warning-color: #f39c12;
+            --danger-color: #e74c3c;
+            --light-bg: #ecf0f1;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .container-main {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        .header {
+            background: white;
+            border-radius: 10px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .header h1 {
+            color: var(--primary-color);
+            margin: 0;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .header h1::before {
+            content: '📋';
+            font-size: 2.5rem;
+        }
+
+        .header p {
+            color: #7f8c8d;
+            margin: 10px 0 0 0;
+            font-size: 0.95rem;
+        }
+
+        /* Form Card */
+        .form-card {
+            background: white;
+            border-radius: 10px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .form-section-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--primary-color);
+            margin-top: 25px;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--secondary-color);
+        }
+
+        .form-section-title:first-child {
+            margin-top: 0;
+        }
+
+        .form-group label {
+            font-weight: 600;
+            color: var(--primary-color);
+            margin-bottom: 8px;
+            font-size: 0.95rem;
+        }
+
+        .form-control, .form-select {
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            padding: 10px 12px;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-control:focus, .form-select:focus {
+            border-color: var(--secondary-color);
+            box-shadow: 0 0 0 0.2rem rgba(52, 152, 219, 0.25);
+        }
+
+        .form-control::placeholder {
+            color: #bbb;
+        }
+
+        textarea.form-control {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        /* Timestamp Section */
+        .timestamp-section {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 8px;
+            padding: 20px;
+            margin: 25px 0;
+        }
+
+        .timestamp-buttons {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .btn-timestamp {
+            flex: 1;
+            min-width: 150px;
+            padding: 12px 24px;
+            font-weight: 600;
+            border: none;
+            border-radius: 6px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-timestamp-start {
+            background: var(--success-color);
+            color: white;
+        }
+
+        .btn-timestamp-start:hover {
+            background: #229954;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(39, 174, 96, 0.3);
+        }
+
+        .btn-timestamp-end {
+            background: var(--danger-color);
+            color: white;
+        }
+
+        .btn-timestamp-end:hover {
+            background: #c0392b;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(231, 76, 60, 0.3);
+        }
+
+        .timestamp-display {
+            color: white;
+            font-weight: 600;
+            text-align: center;
+            font-size: 0.95rem;
+            margin-top: 15px;
+        }
+
+        .timestamp-display.start-time, .timestamp-display.end-time {
+            margin-top: 0;
+            padding: 8px 0;
+        }
+
+        /* Input Row Layout */
+        .input-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        /* Table Card */
+        .table-card {
+            background: white;
+            border-radius: 10px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+        }
+
+        .table-card h2 {
+            color: var(--primary-color);
+            margin-bottom: 20px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .table-card h2::before {
+            content: '📊';
+            font-size: 1.5rem;
+        }
+
+        /* Table Styling */
+        .table-wrapper {
+            overflow-x: auto;
+            margin-bottom: 20px;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+
+        .data-table thead {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .data-table th {
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+            white-space: nowrap;
+            border-bottom: 2px solid var(--secondary-color);
+        }
+
+        .data-table td {
+            padding: 12px;
+            border-bottom: 1px solid #eee;
+            word-break: break-word;
+        }
+
+        .data-table tbody tr {
+            transition: background-color 0.2s ease;
+        }
+
+        .data-table tbody tr:hover {
+            background-color: #f8f9fa;
+        }
+
+        .data-table tbody tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+
+        /* Editable Cell */
+        .cell-editable {
+            cursor: pointer;
+            position: relative;
+            padding: 8px;
+        }
+
+        .cell-editable:hover {
+            background-color: #e3f2fd;
+            border-radius: 4px;
+        }
+
+        .cell-edit-input {
+            width: 100%;
+            padding: 6px 8px;
+            border: 2px solid var(--secondary-color);
+            border-radius: 4px;
+            font-size: 0.9rem;
+            font-family: inherit;
+        }
+
+        .cell-edit-input:focus {
+            outline: none;
+            box-shadow: 0 0 0 0.2rem rgba(52, 152, 219, 0.25);
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn-action {
+            padding: 6px 12px;
+            font-size: 0.85rem;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-weight: 500;
+        }
+
+        .btn-edit {
+            background: var(--secondary-color);
+            color: white;
+        }
+
+        .btn-edit:hover {
+            background: #2980b9;
+            transform: translateY(-1px);
+        }
+
+        .btn-delete {
+            background: var(--danger-color);
+            color: white;
+        }
+
+        .btn-delete:hover {
+            background: #c0392b;
+            transform: translateY(-1px);
+        }
+
+        .btn-export {
+            background: var(--success-color);
+            color: white;
+        }
+
+        .btn-export:hover {
+            background: #229954;
+            transform: translateY(-2px);
+        }
+
+        /* Export Buttons Section */
+        .export-section {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 2px solid #eee;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #7f8c8d;
+        }
+
+        .empty-state-icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+        }
+
+        .empty-state p {
+            font-size: 1.1rem;
+            margin: 0;
+        }
+
+        /* Alert Messages */
+        .alert-custom {
+            border-radius: 6px;
+            padding: 12px 16px;
+            margin-bottom: 15px;
+            display: none;
+            animation: slideIn 0.3s ease;
+        }
+
+        .alert-custom.show {
+            display: block;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .input-row {
+                grid-template-columns: 1fr;
+            }
+
+            .timestamp-buttons {
+                flex-direction: column;
+            }
+
+            .btn-timestamp {
+                min-width: auto;
+            }
+
+            .data-table {
+                font-size: 0.8rem;
+            }
+
+            .data-table th, .data-table td {
+                padding: 8px 4px;
+            }
+
+            .action-buttons {
+                gap: 4px;
+            }
+
+            .btn-action {
+                padding: 4px 8px;
+                font-size: 0.75rem;
+            }
+        }
+
+        /* Utility Classes */
+        .text-muted {
+            color: #7f8c8d;
+        }
+
+        .mt-4 {
+            margin-top: 2rem;
+        }
+
+        .mb-4 {
+            margin-bottom: 2rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container-main">
+        <!-- Header -->
+        <div class="header">
+            <h1>Patient Task Tracker</h1>
+            <p>Efficiently track and manage patient-related tasks with automatic timestamping and Excel export</p>
+        </div>
+
+        <!-- Alert Messages -->
+        <div id="successAlert" class="alert-custom alert-success"></div>
+        <div id="errorAlert" class="alert-custom alert-error"></div>
+
+        <!-- Form Card -->
+        <div class="form-card">
+            <form id="taskForm">
+                <!-- Timestamp Section -->
+                <div class="timestamp-section">
+                    <div class="timestamp-buttons">
+                        <button type="button" class="btn-timestamp btn-timestamp-start" id="timeStartBtn">⏱️ TIME START</button>
+                        <button type="button" class="btn-timestamp btn-timestamp-end" id="timeEndBtn">⏹️ TIME END</button>
+                    </div>
+                    <div class="timestamp-display start-time" id="startTimeDisplay"></div>
+                    <div class="timestamp-display end-time" id="endTimeDisplay"></div>
+                </div>
+
+                <!-- Task Information -->
+                <div class="form-section-title">Task Information</div>
+                <div class="input-row">
+                    <div class="form-group">
+                        <label for="task">TASK</label>
+                        <select class="form-select" id="task" required>
+                            <option value="">-- Select Task --</option>
+                            <option value="Bonding">Bonding</option>
+                            <option value="Consult">Consult</option>
+                            <option value="Adjustment">Adjustment</option>
+                            <option value="Limited">Limited</option>
+                            <option value="Medi-Record">Medi-Record</option>
+                            <option value="Adj/BB">Adj/BB</option>
+                            <option value="Debond">Debond</option>
+                            <option value="Retainer Delivery">Retainer Delivery</option>
+                            <option value="xxORT">xxORT</option>
+                            <option value="Scanned Retainer">Scanned Retainer</option>
+                            <option value="Repair/Replace Retainer">Repair/Replace Retainer</option>
+                            <option value="debond/retainer Del">debond/retainer Del</option>
+                            <option value="Repair of ortho appliance">Repair of ortho appliance</option>
+                            <option value="Broken Brucket">Broken Brucket</option>
+                            <option value="LLHAMandibular">LLHAMandibular</option>
+                            <option value="Debond/BB">Debond/BB</option>
+                            <option value="Unilateral spacer D1510">Unilateral spacer D1510</option>
+                            <option value="Fit Bands">Fit Bands</option>
+                            <option value="Invisalign Delivery">Invisalign Delivery</option>
+                            <option value="Bilateral Space Maintaners D1517">Bilateral Space Maintaners D1517</option>
+                            <option value="Bond/Debond">Bond/Debond</option>
+                            <option value="Adj/Fitbands">Adj/Fitbands</option>
+                            <option value="Removal Appliance D8210">Removal Appliance D8210</option>
+                            <option value="UABMG">UABMG</option>
+                            <option value="Unspecified Ortho D8999">Unspecified Ortho D8999</option>
+                            <option value="Removal of Appliance D8680">Removal of Appliance D8680</option>
+                            <option value="RPE first D8220">RPE first D8220</option>
+                            <option value="Cone Beam CT capture and interpretation (CBCT)">Cone Beam CT capture and interpretation (CBCT)</option>
+                            <option value="Removal of Space Maintainer">Removal of Space Maintainer</option>
+                            <option value="Bilateral Space Maintainers D1516">Bilateral Space Maintainers D1516</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="office">OFFICE</label>
+                        <select class="form-select" id="office" required>
+                            <option value="">-- Select Office --</option>
+                            <option value="Thornton">Thornton</option>
+                            <option value="Peoria">Peoria</option>
+                            <option value="Donna">Donna</option>
+                            <option value="Federal">Federal</option>
+                            <option value="Cypress">Cypress</option>
+                            <option value="HWY6">HWY6</option>
+                            <option value="Stafford">Stafford</option>
+                            <option value="Odessa">Odessa</option>
+                            <option value="Aurora">Aurora</option>
+                            <option value="Mission">Mission</option>
+                            <option value="Edinburg">Edinburg</option>
+                            <option value="Greeley">Greeley</option>
+                            <option value="Guadalupe">Guadalupe</option>
+                            <option value="Buckeye">Buckeye</option>
+                            <option value="Sharyland">Sharyland</option>
+                            <option value="Zapata">Zapata</option>
+                            <option value="Southmost">Southmost</option>
+                            <option value="SoHo">SoHo</option>
+                            <option value="Westminster">Westminster</option>
+                            <option value="Ruben Torres">Ruben Torres</option>
+                            <option value="Woodforest">Woodforest</option>
+                            <option value="SanBenito">SanBenito</option>
+                            <option value="Arvada">Arvada</option>
+                            <option value="ScottStreet">ScottStreet</option>
+                            <option value="Central">Central</option>
+                            <option value="Harlingen">Harlingen</option>
+                            <option value="Midland">Midland</option>
+                            <option value="Alamo">Alamo</option>
+                            <option value="Casa Grande">Casa Grande</option>
+                            <option value="Academy">Academy</option>
+                            <option value="Lakewood">Lakewood</option>
+                            <option value="Palmhurst">Palmhurst</option>
+                            <option value="San Benito">San Benito</option>
+                            <option value="Scott Street">Scott Street</option>
+                            <option value="HWY7">HWY7</option>
+                            <option value="HWY8">HWY8</option>
+                            <option value="HWY9">HWY9</option>
+                            <option value="HWY10">HWY10</option>
+                            <option value="HWY11">HWY11</option>
+                            <option value="HWY12">HWY12</option>
+                            <option value="HWY13">HWY13</option>
+                            <option value="HWY14">HWY14</option>
+                            <option value="HWY15">HWY15</option>
+                            <option value="Temple">Temple</option>
+                            <option value="Cypress Point">Cypress Point</option>
+                            <option value="Delmar">Delmar</option>
+                            <option value="Weslaco">Weslaco</option>
+                            <option value="Waco">Waco</option>
+                            <option value="RGC">RGC</option>
+                            <option value="Tuscon">Tuscon</option>
+                            <option value="Elsa">Elsa</option>
+                            <option value="Tidwell">Tidwell</option>
+                            <option value="Pharr">Pharr</option>
+                            <option value="Killeen">Killeen</option>
+                            <option value="290X">290X</option>
+                            <option value="Ruber Torres">Ruber Torres</option>
+                            <option value="Lubbock">Lubbock</option>
+                            <option value="Thunderbird">Thunderbird</option>
+                            <option value="SctottStreet">SctottStreet</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Patient Information -->
+                <div class="form-section-title">Patient Information</div>
+                <div class="input-row">
+                    <div class="form-group">
+                        <label for="patientNumber">PATIENT NUMBER</label>
+                        <input type="number" class="form-control" id="patientNumber" placeholder="e.g., 12345" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="dos">DOS (MM/DD/YYYY)</label>
+                        <input type="text" class="form-control" id="dos" placeholder="MM/DD/YYYY" title="Enter date as MM/DD/YYYY">
+                    </div>
+                </div>
+
+                <!-- Status & Provider -->
+                <div class="form-section-title">Status & Provider</div>
+                <div class="input-row">
+                    <div class="form-group">
+                        <label for="status">STATUS</label>
+                        <select class="form-select" id="status">
+                            <option value="">-- Select Status --</option>
+                            <option value="Billed out">Billed out</option>
+                            <option value="Tasked">Tasked</option>
+                            <option value="Completed">Completed</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="provider">PROVIDER/DOCTOR</label>
+                        <select class="form-select" id="provider">
+                            <option value="">-- Select Provider --</option>
+                            <option value="ORTHO-DR0113">ORTHO-DR0113</option>
+                            <option value="ORTHO-DR05">ORTHO-DR05</option>
+                            <option value="ORTHO-DR111">ORTHO-DR111</option>
+                            <option value="ORTHO-DR04">ORTHO-DR04</option>
+                            <option value="ORTHO-DR06">ORTHO-DR06</option>
+                            <option value="ORTHO-DR117">ORTHO-DR117</option>
+                            <option value="ORTHO-DR106">ORTHO-DR106</option>
+                            <option value="ORTHO-DR116">ORTHO-DR116</option>
+                            <option value="ORTHO-DR108">ORTHO-DR108</option>
+                            <option value="ORTHO-DR113">ORTHO-DR113</option>
+                            <option value="ORTHO-DR10">ORTHO-DR10</option>
+                            <option value="ORTHO-DR110">ORTHO-DR110</option>
+                            <option value="ORTHO-DR01">ORTHO-DR01</option>
+                            <option value="ORTHO-DR11">ORTHO-DR11</option>
+                            <option value="ORTHO-DR0111">ORTHO-DR0111</option>
+                            <option value="ORTHO-DR02">ORTHO-DR02</option>
+                            <option value="ORTHO-DR0114">ORTHO-DR0114</option>
+                            <option value="ORTHO-DR109">ORTHO-DR109</option>
+                            <option value="ORTHO-DR0106">ORTHO-DR0106</option>
+                            <option value="ORTHO-DR0117">ORTHO-DR0117</option>
+                            <option value="ORTHO-DR0116">ORTHO-DR0116</option>
+                            <option value="ORTHO-DR03">ORTHO-DR03</option>
+                            <option value="ORTHO-DR0102">ORTHO-DR0102</option>
+                            <option value="ORTHO-DR0119">ORTHO-DR0119</option>
+                            <option value="ORTHO-DR13">ORTHO-DR13</option>
+                            <option value="ORTHO-DR07">ORTHO-DR07</option>
+                            <option value="ORTHO-CR09">ORTHO-CR09</option>
+                            <option value="ORTHO-DR0115">ORTHO-DR0115</option>
+                            <option value="ORTHO-DR0120">ORTHO-DR0120</option>
+                            <option value="ORTHO-DR12">ORTHO-DR12</option>
+                            <option value="ORTHO-DR0118">ORTHO-DR0118</option>
+                            <option value="ORTHO-DR0121">ORTHO-DR0121</option>
+                            <option value="ORTHO-DR08">ORTHO-DR08</option>
+                            <option value="ORTHO-DR09">ORTHO-DR09</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="doctor">DOCTOR</label>
+                        <select class="form-select" id="doctor">
+                            <option value="">-- Select Doctor --</option>
+                            <option value="Dugoni">Dugoni</option>
+                            <option value="Dunay">Dunay</option>
+                            <option value="Ramkelawan">Ramkelawan</option>
+                            <option value="Gondi">Gondi</option>
+                            <option value="Vashi">Vashi</option>
+                            <option value="Marzullo Mendes">Marzullo Mendes</option>
+                            <option value="Begley">Begley</option>
+                            <option value="Heda">Heda</option>
+                            <option value="Afkham">Afkham</option>
+                            <option value="Motevasel">Motevasel</option>
+                            <option value="Ortiz Kazmierski">Ortiz Kazmierski</option>
+                            <option value="Shakourian">Shakourian</option>
+                            <option value="Younus">Younus</option>
+                            <option value="Laird">Laird</option>
+                            <option value="Choi">Choi</option>
+                            <option value="Salman">Salman</option>
+                            <option value="Dugum">Dugum</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Notes -->
+                <div class="form-section-title">Notes</div>
+                <div class="input-row">
+                    <div class="form-group">
+                        <label for="notes">NOTES</label>
+                        <select class="form-select" id="notes">
+                            <option value="">-- Select Note --</option>
+                            <option value="Split Payment">Split Payment</option>
+                            <option value="Split Payment Siblings">Split Payment Siblings</option>
+                            <option value="No payment in BB">No payment in BB</option>
+                            <option value="incomplete notes">incomplete notes</option>
+                            <option value="Split Payment Paid">Split Payment Paid</option>
+                            <option value="No payment">No payment</option>
+                            <option value="Allocate payment in unearned">Allocate payment in unearned</option>
+                            <option value="Medicaid Approved">Medicaid Approved</option>
+                            <option value="No Insurance">No Insurance</option>
+                            <option value="Medicaid Approved/Split Payment">Medicaid Approved/Split Payment</option>
+                            <option value="No Insurance BD">No Insurance BD</option>
+                            <option value="No Narrative notes">No Narrative notes</option>
+                            <option value="BCBS (NewClaim)">BCBS (NewClaim)</option>
+                            <option value="New Claim">New Claim</option>
+                            <option value="Jira Ticket IVS">Jira Ticket IVS</option>
+                            <option value="Discount">Discount</option>
+                            <option value="BEAM (NewClaim)">BEAM (NewClaim)</option>
+                            <option value="TEAMCARE (NewClaim)">TEAMCARE (NewClaim)</option>
+                            <option value="Missing notes">Missing notes</option>
+                            <option value="Membersy Discount">Membersy Discount</option>
+                            <option value="Extended w/out Payment">Extended w/out Payment</option>
+                            <option value="Rodeo Employee Discount">Rodeo Employee Discount</option>
+                            <option value="DQuest Co-Child (New Claim)">DQuest Co-Child (New Claim)</option>
+                            <option value="Added to task">Added to task</option>
+                            <option value="NO PAYMENT, Allocated payment from unearned">NO PAYMENT, Allocated payment from unearned</option>
+                            <option value="Needs to verify to Elisha">Needs to verify to Elisha</option>
+                            <option value="Phase 1">Phase 1</option>
+                            <option value="OrthoFi">OrthoFi</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Other Notes -->
+                <div class="form-section-title">Additional Information</div>
+                <div class="form-group">
+                    <label for="otherNotes">OTHER NOTES</label>
+                    <textarea class="form-control" id="otherNotes" placeholder="Enter any additional notes or comments here..."></textarea>
+                </div>
+            </form>
+        </div>
+
+        <!-- Table Card -->
+        <div class="table-card" id="tableCard" style="display: none;">
+            <h2>Recorded Entries</h2>
+            <div class="table-wrapper">
+                <table class="data-table" id="dataTable">
+                    <thead>
+                        <tr>
+                            <th>TIME START</th>
+                            <th>TIME END</th>
+                            <th>TASK</th>
+                            <th>OFFICE</th>
+                            <th>PATIENT #</th>
+                            <th>STATUS</th>
+                            <th>PROVIDER/DOCTOR</th>
+                            <th>NOTES</th>
+                            <th>OTHER NOTES</th>
+                            <th></th>
+                            <th>DOS</th>
+                            <th>DOCTOR</th>
+                            <th>ACTIONS</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody">
+                    </tbody>
+                </table>
+            </div>
+            <div class="empty-state" id="emptyState" style="display: none;">
+                <div class="empty-state-icon">📭</div>
+                <p>No entries recorded yet. Start by clicking TIME START and TIME END to record your first task.</p>
+            </div>
+            <div class="export-section">
+                <button class="btn-action btn-export" id="downloadExcelBtn">📥 Download Excel</button>
+                <button class="btn-action" style="background: #95a5a6; color: white; padding: 8px 16px;" id="clearAllBtn">🗑️ Clear All Data</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- SheetJS Library for Excel Export -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.min.js"></script>
+
+    <script>
+        // ==========================================
+        // DATA STORAGE
+        // ==========================================
+        let taskRecords = [];
+        let startTime = null;
+        let endTime = null;
+
+        // ==========================================
+        // UTILITY FUNCTIONS
+        // ==========================================
+
+        /**
+         * Format date to HH:MM:SS
+         */
+        function formatTime(date) {
+            return date.toLocaleTimeString('en-US', { 
+                hour12: false,
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit'
+            });
+        }
+
+        /**
+         * Format date to MM/DD/YYYY
+         */
+        function formatDate(date) {
+            const month = String(date.getMonth() + 1).padStart(2, '0');
+            const day = String(date.getDate()).padStart(2, '0');
+            const year = date.getFullYear();
+            return `${month}/${day}/${year}`;
+        }
+
+        /**
+         * Auto-format DOS field
+         */
+        function formatDOS(value) {
+            // Remove non-numeric characters except /
+            let cleaned = value.replace(/[^\d/]/g, '');
+            
+            // Remove existing slashes and rebuild
+            cleaned = cleaned.replace(/\//g, '');
+            
+            if (cleaned.length === 0) return '';
+            
+            // Add slashes at appropriate positions
+            if (cleaned.length <= 2) {
+                return cleaned;
+            } else if (cleaned.length <= 4) {
+                return cleaned.slice(0, 2) + '/' + cleaned.slice(2);
+            } else {
+                let month = cleaned.slice(0, 2);
+                let day = cleaned.slice(2, 4);
+                let year = cleaned.slice(4, 8);
+                
+                // Convert 2-digit year to 4-digit
+                if (year.length === 2) {
+                    year = '20' + year;
+                } else if (year.length > 4) {
+                    year = year.slice(0, 4);
+                }
+                
+                return `${month}/${day}/${year}`;
+            }
+        }
+
+        /**
+         * Show notification
+         */
+        function showNotification(message, type = 'success') {
+            const alertEl = type === 'success' ? document.getElementById('successAlert') : document.getElementById('errorAlert');
+            alertEl.textContent = message;
+            alertEl.classList.add('show');
+            
+            setTimeout(() => {
+                alertEl.classList.remove('show');
+            }, 3000);
+        }
+
+        /**
+         * Get all form data
+         */
+        function getFormData() {
+            return {
+                timeStart: startTime ? formatTime(startTime) : '',
+                timeEnd: endTime ? formatTime(endTime) : '',
+                task: document.getElementById('task').value,
+                office: document.getElementById('office').value,
+                patientNumber: document.getElementById('patientNumber').value,
+                status: document.getElementById('status').value,
+                provider: document.getElementById('provider').value,
+                notes: document.getElementById('notes').value,
+                otherNotes: document.getElementById('otherNotes').value,
+                dos: document.getElementById('dos').value,
+                doctor: document.getElementById('doctor').value
+            };
+        }
+
+        /**
+         * Clear form and timestamps
+         */
+        function clearForm() {
+            document.getElementById('taskForm').reset();
+            startTime = null;
+            endTime = null;
+            document.getElementById('startTimeDisplay').textContent = '';
+            document.getElementById('endTimeDisplay').textContent = '';
+        }
+
+        /**
+         * Validate patient number (must be a valid integer)
+         */
+        function isValidPatientNumber(value) {
+            return value === '' || /^\d+$/.test(value);
+        }
+
+        /**
+         * Validate DOS (MM/DD/YYYY format)
+         */
+        function isValidDOS(value) {
+            if (value === '') return true; // Optional field
+            const dosRegex = /^(0[1-9]|1[0-2])\/(0[1-9]|[12]\d|3[01])\/\d{4}$/;
+            return dosRegex.test(value);
+        }
+
+        // ==========================================
+        // EVENT LISTENERS - TIMESTAMP BUTTONS
+        // ==========================================
+
+        document.getElementById('timeStartBtn').addEventListener('click', function(e) {
+            e.preventDefault();
+            startTime = new Date();
+            document.getElementById('startTimeDisplay').textContent = `START: ${formatTime(startTime)}`;
+            showNotification('⏱️ Start time captured!');
+        });
+
+        document.getElementById('timeEndBtn').addEventListener('click', function(e) {
+            e.preventDefault();
+            
+            // Validate form
+            if (!document.getElementById('task').value) {
+                showNotification('Please select a TASK', 'error');
+                return;
+            }
+            if (!document.getElementById('office').value) {
+                showNotification('Please select an OFFICE', 'error');
+                return;
+            }
+            if (!document.getElementById('patientNumber').value) {
+                showNotification('Please enter a PATIENT NUMBER', 'error');
+                return;
+            }
+            if (!isValidPatientNumber(document.getElementById('patientNumber').value)) {
+                showNotification('PATIENT NUMBER must be a valid number', 'error');
+                return;
+            }
+            if (!isValidDOS(document.getElementById('dos').value)) {
+                showNotification('DOS must be in MM/DD/YYYY format', 'error');
+                return;
+            }
+            if (!startTime) {
+                showNotification('Please click TIME START first', 'error');
+                return;
+            }
+
+            // Capture end time
+            endTime = new Date();
+            document.getElementById('endTimeDisplay').textContent = `END: ${formatTime(endTime)}`;
+
+            // Save record
+            const record = getFormData();
+            taskRecords.push(record);
+
+            showNotification('✅ Entry saved successfully!');
+            clearForm();
+            renderTable();
+        });
+
+        // ==========================================
+        // EVENT LISTENERS - INPUT VALIDATION
+        // ==========================================
+
+        document.getElementById('dos').addEventListener('blur', function() {
+            this.value = formatDOS(this.value);
+        });
+
+        document.getElementById('dos').addEventListener('input', function() {
+            this.value = formatDOS(this.value);
+        });
+
+        document.getElementById('patientNumber').addEventListener('input', function() {
+            this.value = this.value.replace(/[^\d]/g, '');
+        });
+
+        // ==========================================
+        // TABLE RENDERING
+        // ==========================================
+
+        /**
+         * Render the data table
+         */
+        function renderTable() {
+            const tableBody = document.getElementById('tableBody');
+            const tableCard = document.getElementById('tableCard');
+            const emptyState = document.getElementById('emptyState');
+
+            if (taskRecords.length === 0) {
+                tableCard.style.display = 'none';
+                return;
+            }
+
+            tableCard.style.display = 'block';
+            emptyState.style.display = 'none';
+            tableBody.innerHTML = '';
+
+            taskRecords.forEach((record, index) => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td class="cell-editable" data-index="${index}" data-field="timeStart">${escapeHtml(record.timeStart)}</td>
+                    <td class="cell-editable" data-index="${index}" data-field="timeEnd">${escapeHtml(record.timeEnd)}</td>
+                    <td class="cell-editable" data-index="${index}" data-field="task">${escapeHtml(record.task)}</td>
+                    <td class="cell-editable" data-index="${index}" data-field="office">${escapeHtml(record.office)}</td>
+                    <td class="cell-editable" data-index="${index}" data-field="patientNumber">${escapeHtml(record.patientNumber)}</td>
+                    <td class="cell-editable" data-index="${index}" data-field="status">${escapeHtml(record.status)}</td>
+                    <td class="cell-editable" data-index="${index}" data-field="provider">${escapeHtml(record.provider)}</td>
+                    <td class="cell-editable" data-index="${index}" data-field="notes">${escapeHtml(record.notes)}</td>
+                    <td class="cell-editable" data-index="${index}" data-field="otherNotes">${escapeHtml(record.otherNotes)}</td>
+                    <td></td>
+                    <td class="cell-editable" data-index="${index}" data-field="dos">${escapeHtml(record.dos)}</td>
+                    <td class="cell-editable" data-index="${index}" data-field="doctor">${escapeHtml(record.doctor)}</td>
+                    <td>
+                        <div class="action-buttons">
+                            <button class="btn-action btn-delete" onclick="deleteRecord(${index})">🗑️ Delete</button>
+                        </div>
+                    </td>
+                `;
+                tableBody.appendChild(row);
+            });
+
+            attachCellEditListeners();
+        }
+
+        /**
+         * Escape HTML to prevent XSS
+         */
+        function escapeHtml(text) {
+            if (!text) return '';
+            const map = {
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#039;'
+            };
+            return text.toString().replace(/[&<>"']/g, m => map[m]);
+        }
+
+        /**
+         * Make cells editable on click
+         */
+        function attachCellEditListeners() {
+            const cells = document.querySelectorAll('.cell-editable');
+            
+            cells.forEach(cell => {
+                cell.addEventListener('click', function(e) {
+                    if (this.querySelector('input')) return;
+                    
+                    const index = this.dataset.index;
+                    const field = this.dataset.field;
+                    const currentValue = taskRecords[index][field];
+                    
+                    const input = document.createElement('input');
+                    input.type = 'text';
+                    input.className = 'cell-edit-input';
+                    input.value = currentValue;
+                    
+                    this.innerHTML = '';
+                    this.appendChild(input);
+                    input.focus();
+                    input.select();
+                    
+                    function saveEdit() {
+                        const newValue = input.value;
+                        taskRecords[index][field] = newValue;
+                        renderTable();
+                        showNotification('Cell updated!');
+                    }
+                    
+                    input.addEventListener('blur', saveEdit);
+                    input.addEventListener('keypress', function(e) {
+                        if (e.key === 'Enter') saveEdit();
+                    });
+                });
+            });
+        }
+
+        /**
+         * Delete a record
+         */
+        function deleteRecord(index) {
+            if (confirm('Are you sure you want to delete this record?')) {
+                taskRecords.splice(index, 1);
+                renderTable();
+                showNotification('Record deleted!');
+            }
+        }
+
+        // ==========================================
+        // EXCEL EXPORT
+        // ==========================================
+
+        /**
+         * Export table data to Excel
+         */
+        document.getElementById('downloadExcelBtn').addEventListener('click', function() {
+            if (taskRecords.length === 0) {
+                showNotification('No data to export', 'error');
+                return;
+            }
+
+            // Prepare data with headers
+            const headers = [
+                'TIME START',
+                'TIME END',
+                'TASK',
+                'OFFICE',
+                'PATIENT NUMBER',
+                'STATUS',
+                'PROVIDER/DOCTOR',
+                'NOTES',
+                'OTHER NOTES',
+                '',
+                'DOS',
+                'DOCTOR'
+            ];
+
+            const data = taskRecords.map(record => [
+                record.timeStart,
+                record.timeEnd,
+                record.task,
+                record.office,
+                record.patientNumber,
+                record.status,
+                record.provider,
+                record.notes,
+                record.otherNotes,
+                '',
+                record.dos,
+                record.doctor
+            ]);
+
+            // Create workbook
+            const worksheet = XLSX.utils.aoa_to_sheet([headers, ...data]);
+            
+            // Auto-size columns
+            const colWidths = [
+                { wch: 12 },
+                { wch: 12 },
+                { wch: 20 },
+                { wch: 15 },
+                { wch: 12 },
+                { wch: 15 },
+                { wch: 18 },
+                { wch: 20 },
+                { wch: 25 },
+                { wch: 2 },
+                { wch: 12 },
+                { wch: 15 }
+            ];
+            worksheet['!cols'] = colWidths;
+
+            const workbook = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(workbook, worksheet, 'Task Records');
+
+            // Generate filename with timestamp
+            const timestamp = new Date().toISOString().slice(0, 10);
+            const filename = `patient-tasks-${timestamp}.xlsx`;
+
+            // Download file
+            XLSX.writeFile(workbook, filename);
+            showNotification('✅ Excel file downloaded!');
+        });
+
+        // ==========================================
+        // CLEAR ALL DATA
+        // ==========================================
+
+        document.getElementById('clearAllBtn').addEventListener('click', function() {
+            if (confirm('Are you sure you want to delete ALL records? This cannot be undone!')) {
+                taskRecords = [];
+                renderTable();
+                clearForm();
+                showNotification('🗑️ All data cleared!');
+            }
+        });
+
+        // ==========================================
+        // LOAD SAVED DATA (Optional: localStorage)
+        // ==========================================
+
+        /**
+         * Save data to localStorage (optional)
+         */
+        function saveToLocalStorage() {
+            localStorage.setItem('taskRecords', JSON.stringify(taskRecords));
+        }
+
+        /**
+         * Load data from localStorage (optional)
+         */
+        function loadFromLocalStorage() {
+            const saved = localStorage.getItem('taskRecords');
+            if (saved) {
+                try {
+                    taskRecords = JSON.parse(saved);
+                    renderTable();
+                } catch (e) {
+                    console.error('Error loading saved data:', e);
+                }
+            }
+        }
+
+        // Auto-save to localStorage when records change
+        document.getElementById('downloadExcelBtn').addEventListener('click', saveToLocalStorage);
+        document.getElementById('clearAllBtn').addEventListener('click', saveToLocalStorage);
+
+        // Load saved data on page load
+        window.addEventListener('load', loadFromLocalStorage);
+
+        // Save data periodically
+        setInterval(saveToLocalStorage, 30000); // Every 30 seconds
+    </script>
+</body>
+</html>
